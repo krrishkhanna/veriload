@@ -1,11 +1,13 @@
 # VeriLoad
 
-**Live Demo:** https://krrishkhanna.github.io/veriload/
+**Live Demo:** https://krrishkhanna.github.io/veriload/  
 **Repository:** https://github.com/krrishkhanna/veriload
 
-**Prevent dispatch errors before trucks leave.**
+**Dispatch reconciliation for outbound warehouse operations.**
 
-VeriLoad is a production-style AI shipment verification MVP for warehouses and dispatch centers in India. It compares what is physically loaded into a truck against what the invoice says should be loaded, helping operators catch mismatches before a vehicle leaves the gate.
+VeriLoad is a warehouse dispatch verification tool built for a very specific checkpoint: before a truck leaves the dock, does the carton count in the loading media actually match the quantity on the invoice or dispatch manifest?
+
+The project is framed around outbound operations in India, where dispatch teams still work with paper challans, invoice photos, manual counts, and WhatsApp coordination. The goal here is not to simulate a broad warehouse platform. It is to make one dispatch decision more reliable.
 
 ![VeriLoad landing placeholder](./docs/screenshots/landing-placeholder.svg)
 
@@ -17,9 +19,9 @@ VeriLoad introduces a lightweight verification layer right before dispatch:
 
 - Upload a shipment image or short loading video
 - Upload an invoice or delivery challan image
-- Detect and count cartons with a YOLOv8-ready pipeline
-- Extract invoice quantities through OCR
-- Return a clear **VERIFIED** or **MISMATCH** dispatch status
+- Count visible cartons with a YOLOv8-ready detection pipeline
+- Extract quantity from invoice text through OCR
+- Return a clear dispatch outcome before vehicle release
 
 ## Problem
 
@@ -35,26 +37,23 @@ Manual reconciliation is slow and brittle, especially when operations are runnin
 
 ## Solution
 
-VeriLoad gives dispatch teams a mobile-first verification workflow:
+VeriLoad gives dispatch teams a simple operational validation workflow:
 
 1. Capture shipment proof from the loading area
 2. Read carton quantity from the invoice
 3. Compare physical vs expected counts
 4. Stop mismatch risk before the truck exits
 
-This MVP is intentionally narrow, believable, and startup-ready: it focuses on one painful workflow and solves it cleanly.
-
 ## Core Features
 
-- Premium dark SaaS-style frontend built with React + Vite + TailwindCSS
-- Landing page with startup-quality messaging and logistics-focused positioning
-- Verification workspace with shipment upload, invoice upload, and live processing states
-- YOLOv8-ready carton detection pipeline with fallback contour estimation
-- OCR-based invoice extraction using EasyOCR or Tesseract
-- Regex heuristics for parsing carton quantity fields like `Qty`, `Boxes`, and `Total`
-- Unified `/verify` endpoint for recruiter-friendly demo flow
-- Demo-safe fallback mode when local AI dependencies or weights are unavailable
-- Clean modular backend architecture with reusable services
+- React frontend for upload, processing, and dispatch result review
+- FastAPI backend with separate detection, OCR, and verification modules
+- YOLOv8-ready carton detection pipeline with contour-based fallback
+- OCR extraction using EasyOCR or Tesseract
+- Regex parsing for invoice fields such as `Qty`, `Boxes`, and `Total`
+- First-frame video handling for short loading clips
+- Fallback verification mode so the product remains usable without custom model weights
+- Static operational preview for quick review and portfolio/demo use
 
 ## Tech Stack
 
@@ -178,6 +177,14 @@ npm run dev
 
 Frontend runs at `http://localhost:5173`.
 
+## Current Scope
+
+- No database
+- No authentication
+- In-memory processing only
+- Video processing is limited to the first frame
+- Best results come from cleaner loading images and clearly visible manifest quantities
+
 ## Demo Flow
 
 1. Open the landing page
@@ -201,13 +208,14 @@ Result state placeholder:
 
 ![Result placeholder](./docs/screenshots/result-placeholder.svg)
 
-## Demo and Recruiter Notes
+## Implementation Notes
 
-- The backend is wired for YOLOv8 and OCR, but ships with a fallback mode so the MVP remains demoable without custom carton weights.
-- For best carton detection performance, place fine-tuned carton weights at `backend/models/carton_yolov8.pt`.
-- If OCR dependencies are missing, the app can still demonstrate the flow using fallback heuristics and filename-based quantity hints.
+- The backend is wired for YOLOv8 and OCR, but it can fall back gracefully when custom carton weights are not available.
+- For stronger carton detection performance, place fine-tuned carton weights at `backend/models/carton_yolov8.pt`.
+- OCR output is parsed with simple heuristics, so invoice formatting still matters.
+- The static preview exists so the interface can be reviewed quickly even when the full stack is not running locally.
 
-## Scalability Roadmap
+## Roadmap
 
 - Fine-tune carton detection on Indian warehouse imagery for higher box-count precision
 - Add multi-frame video aggregation instead of first-frame-only counting
@@ -215,14 +223,10 @@ Result state placeholder:
 - Introduce operator review queues for low-confidence shipments
 - Add dispatch audit trails and ERP/WMS integrations
 
-## Future AI Improvements
+## Future Improvements
 
 - Train a carton-specific YOLOv8 or RT-DETR model on varied warehouse camera angles
 - Add invoice field extraction with document layout understanding
 - Detect partial loads, occlusions, and double-stacked carton scenarios
 - Use confidence-aware escalation for human review before dispatch sign-off
 - Extend the system to pallet-level and SKU-level validation
-
-## Why VeriLoad is startup-worthy
-
-VeriLoad solves a clear, operationally painful problem with a narrow and compelling workflow. It is easy to demo, believable as a first logistics AI product, and positioned like an early-stage B2B operations startup rather than a classroom prototype.
