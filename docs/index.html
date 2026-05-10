@@ -1,0 +1,2476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeriLoad Dispatch Console</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%2311161c"/><rect x="12" y="14" width="16" height="16" rx="3" fill="%23c79349"/><rect x="32" y="14" width="16" height="16" rx="3" fill="%23c79349" opacity=".88"/><rect x="12" y="34" width="16" height="16" rx="3" fill="%23c79349" opacity=".82"/><path d="M35.5 39.5l5.5 5.5 11-12" fill="none" stroke="%235de48d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    />
+    <style>
+      :root {
+        --bg: #0b0d10;
+        --bg-2: #111419;
+        --panel: #151a20;
+        --panel-2: #1a2028;
+        --panel-3: #202833;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.12);
+        --text: #eef2f7;
+        --muted: #97a3b7;
+        --muted-2: #6b788d;
+        --brand: #d2a258;
+        --brand-soft: rgba(210, 162, 88, 0.12);
+        --good: #5de48d;
+        --good-soft: rgba(93, 228, 141, 0.12);
+        --warn: #f1bf63;
+        --warn-soft: rgba(241, 191, 99, 0.12);
+        --bad: #ff6f82;
+        --bad-soft: rgba(255, 111, 130, 0.12);
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 10px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(210, 162, 88, 0.08), transparent 22%),
+          linear-gradient(180deg, #0a0c0f 0%, #0f1318 48%, #0b0d10 100%);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      a,
+      button,
+      .metric-card,
+      .panel,
+      .table-shell,
+      .drop-card,
+      .result-panel,
+      .chart-card,
+      .event-row,
+      .analytics-row,
+      .meta-table-row,
+      tr {
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          color 180ms ease,
+          transform 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 248px 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        border-right: 1px solid var(--line);
+        background: linear-gradient(180deg, #0d1014 0%, #10141a 100%);
+        padding: 18px 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        padding: 7px;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      .mark span {
+        border-radius: 3px;
+        border: 1px solid rgba(210, 162, 88, 0.58);
+        background: rgba(210, 162, 88, 0.18);
+      }
+
+      .mark::after {
+        content: "";
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 13px;
+        height: 13px;
+        border-radius: 999px;
+        background: #122118;
+        border: 1px solid rgba(93, 228, 141, 0.35);
+        box-shadow: 0 0 0 2px #0f1318;
+      }
+
+      .mark::before {
+        content: "";
+        position: absolute;
+        right: 1px;
+        bottom: 2px;
+        width: 7px;
+        height: 4px;
+        border-left: 2px solid var(--good);
+        border-bottom: 2px solid var(--good);
+        transform: rotate(-45deg);
+        z-index: 1;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .brand-subtitle {
+        margin-top: 3px;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+
+      .side-section {
+        margin-top: 14px;
+      }
+
+      .side-label {
+        padding: 0 10px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+
+      .nav-list {
+        display: grid;
+        gap: 4px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--muted);
+        text-decoration: none;
+        background: transparent;
+        border: 1px solid transparent;
+      }
+
+      .nav-item.active {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: var(--line);
+        color: var(--text);
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.025);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+
+      .nav-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--muted-2);
+      }
+
+      .nav-item.active .nav-dot {
+        background: var(--brand);
+      }
+
+      .main {
+        min-width: 0;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(11, 13, 16, 0.9);
+        backdrop-filter: blur(12px);
+      }
+
+      .top-title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .top-subtitle {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .top-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .chip-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.9;
+      }
+
+      .chip strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .status-pill {
+        color: var(--good);
+        background: var(--good-soft);
+        border-color: rgba(93, 228, 141, 0.2);
+        position: relative;
+      }
+
+      .status-pill .chip-indicator {
+        animation: pulse-good 2.2s ease-in-out infinite;
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+
+      .hero {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, #15191f 0%, #12161b 100%);
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        margin: 8px 0 0;
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        max-width: 780px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .metric-card,
+      .panel,
+      .table-shell,
+      .drop-card,
+      .result-panel,
+      .chart-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, #151a20 0%, #12171d 100%);
+        box-shadow: var(--shadow);
+      }
+
+      .metric-card {
+        padding: 12px;
+      }
+
+      .metric-card:hover,
+      .panel:hover,
+      .table-shell:hover,
+      .chart-card:hover,
+      .drop-card:hover {
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+      }
+
+      .metric-label {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+
+      .metric-value {
+        margin-top: 8px;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .metric-card.good .metric-value {
+        color: var(--good);
+      }
+
+      .metric-card.warn .metric-value {
+        color: var(--warn);
+      }
+
+      .metric-card.bad .metric-value {
+        color: var(--bad);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .panel,
+      .table-shell,
+      .result-panel,
+      .chart-card {
+        padding: 14px;
+      }
+
+      .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .panel-title {
+        margin-top: 4px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .panel-copy {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .info-box {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .info-box .label {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+
+      .info-box .value {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .drop-card {
+        padding: 14px;
+      }
+
+      .drop-card + .drop-card {
+        margin-top: 12px;
+      }
+
+      .dropzone {
+        margin-top: 10px;
+        min-height: 168px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          rgba(255, 255, 255, 0.02);
+        background-size: 24px 24px, 24px 24px, auto;
+      }
+
+      .dropzone label {
+        display: grid;
+        place-items: center;
+        min-height: 168px;
+        padding: 16px;
+        cursor: pointer;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .dropzone:hover {
+        border-color: rgba(210, 162, 88, 0.28);
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          rgba(255, 255, 255, 0.028);
+      }
+
+      .dropzone input {
+        display: none;
+      }
+
+      .dropzone img,
+      .dropzone video {
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .btn {
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        padding: 11px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: #f0ede7;
+        color: #11151a;
+      }
+
+      .btn-secondary {
+        border-color: var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text);
+      }
+
+      .btn-export {
+        border-color: rgba(210, 162, 88, 0.24);
+        background: var(--brand-soft);
+        color: #f2d8ab;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .progress-shell {
+        margin-top: 14px;
+        display: none;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .progress-shell.show {
+        display: block;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .progress-track {
+        margin-top: 10px;
+        height: 8px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .progress-bar {
+        width: 8%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(210, 162, 88, 0.42), rgba(210, 162, 88, 0.92));
+        transition: width 280ms ease;
+      }
+
+      .progress-steps {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .progress-step {
+        padding: 6px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 11px;
+        color: var(--muted-2);
+      }
+
+      .progress-step.active {
+        color: var(--text);
+        border-color: rgba(210, 162, 88, 0.22);
+        background: rgba(210, 162, 88, 0.1);
+      }
+
+      .progress-step.done {
+        color: var(--good);
+        border-color: rgba(93, 228, 141, 0.18);
+        background: rgba(93, 228, 141, 0.08);
+      }
+
+      .meta-table {
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .meta-table-row {
+        display: grid;
+        grid-template-columns: 132px 1fr;
+        gap: 10px;
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .meta-table-row:last-child {
+        border-bottom: 0;
+      }
+
+      .meta-table-row span:first-child {
+        color: var(--muted-2);
+      }
+
+      .event-list {
+        margin-top: 12px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .event-row {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.025);
+        font-size: 13px;
+      }
+
+      .event-row span:first-child {
+        color: var(--muted-2);
+      }
+
+      .event-row:hover,
+      .analytics-row:hover,
+      .meta-table-row:hover,
+      tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .event-row.good strong {
+        color: var(--good);
+      }
+
+      .event-row.warn strong {
+        color: var(--warn);
+      }
+
+      .event-row.bad strong {
+        color: var(--bad);
+      }
+
+      .result-panel {
+        margin-top: 14px;
+        display: none;
+      }
+
+      .result-panel.show {
+        display: block;
+      }
+
+      .result-panel.verified {
+        border-color: rgba(93, 228, 141, 0.22);
+        background: linear-gradient(180deg, rgba(16, 38, 24, 0.96), rgba(13, 25, 18, 0.98));
+      }
+
+      .result-panel.mismatch {
+        border-color: rgba(255, 111, 130, 0.24);
+        background: linear-gradient(180deg, rgba(49, 17, 23, 0.96), rgba(22, 10, 14, 0.99));
+      }
+
+      .result-panel.review,
+      .result-panel.obstructed,
+      .result-panel.ocrlow {
+        border-color: rgba(241, 191, 99, 0.24);
+        background: linear-gradient(180deg, rgba(47, 35, 17, 0.96), rgba(24, 18, 10, 0.99));
+      }
+
+      .result-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+
+      .status-badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.92;
+      }
+
+      .status-badge.live::before {
+        animation: pulse-status 1.8s ease-in-out infinite;
+      }
+
+      .result-title {
+        margin-top: 6px;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .result-copy {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .result-metrics {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .result-box {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .result-box .label {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #d7dde6;
+        opacity: 0.72;
+      }
+
+      .result-box .value {
+        margin-top: 8px;
+        font-size: 22px;
+        font-weight: 700;
+        color: white;
+      }
+
+      .preview-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.1fr;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .preview-card,
+      .notes-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .preview-card img,
+      .preview-card video {
+        width: 100%;
+        max-height: 210px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+
+      pre {
+        margin: 10px 0 0;
+        white-space: pre-wrap;
+        color: #dde3ec;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .notes {
+        margin-top: 12px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .note {
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.035);
+        font-size: 13px;
+        line-height: 1.7;
+        color: #dde3ec;
+      }
+
+      .tables-grid,
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .table-shell {
+        overflow: hidden;
+      }
+
+      .table-title {
+        padding: 14px 14px 10px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .table-copy {
+        padding: 0 14px 12px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 11px 12px;
+        text-align: left;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+
+      th {
+        color: var(--muted-2);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      td {
+        color: var(--text);
+      }
+
+      .small-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .chart-placeholder {
+        height: 170px;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        align-items: end;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 12px 8px 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          rgba(255, 255, 255, 0.02);
+        background-size: 100% 28px, auto;
+      }
+
+      .bar {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bar-fill {
+        width: 100%;
+        border-radius: 6px 6px 2px 2px;
+        background: linear-gradient(180deg, rgba(210, 162, 88, 0.9), rgba(210, 162, 88, 0.35));
+      }
+
+      .bar-label {
+        font-size: 10px;
+        color: var(--muted-2);
+      }
+
+      .analytics-list {
+        margin-top: 12px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .analytics-row {
+        display: grid;
+        grid-template-columns: 1fr 80px;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.025);
+        font-size: 13px;
+      }
+
+      .analytics-row span:first-child {
+        color: var(--muted);
+      }
+
+      .footer-strip {
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, #151a20 0%, #12171d 100%);
+        box-shadow: var(--shadow);
+      }
+
+      .footer-strip p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      @keyframes pulse-good {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(93, 228, 141, 0);
+        }
+
+        50% {
+          transform: scale(1.08);
+          box-shadow: 0 0 0 7px rgba(93, 228, 141, 0.08);
+        }
+      }
+
+      @keyframes pulse-status {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.95;
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+        }
+
+        50% {
+          transform: scale(1.12);
+          opacity: 1;
+          box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
+        }
+      }
+
+      .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .setting-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .field {
+        margin-top: 12px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+        margin-bottom: 8px;
+      }
+
+      .field input[type="range"] {
+        width: 100%;
+      }
+
+      .field input[type="text"],
+      .field select {
+        width: 100%;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #101419;
+        color: var(--text);
+      }
+
+      .inline-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .inline-toggle input {
+        width: 16px;
+        height: 16px;
+      }
+
+      .settings-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .settings-status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 1100px) {
+        .metrics,
+        .result-metrics {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .layout,
+        .tables-grid,
+        .analytics-grid,
+        .preview-grid,
+        .settings-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .nav-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .metrics,
+        .result-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .content,
+        .topbar {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+        .nav-list,
+        .metrics,
+        .result-metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .top-meta {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="mark">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <div class="brand-title">VeriLoad</div>
+            <div class="brand-subtitle">Dispatch Console</div>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-label">Navigation</div>
+          <div class="nav-list">
+            <a class="nav-item active" href="#overview"><span>Overview</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#dispatches"><span>Dispatches</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#reconciliation"><span>Reconciliation</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#reviews"><span>Manual Reviews</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#alerts"><span>Mismatch Alerts</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#analytics"><span>Analytics</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#export"><span>Export Logs</span><span class="nav-dot"></span></a>
+            <a class="nav-item" href="#settings"><span>Settings</span><span class="nav-dot"></span></a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div>
+            <div class="top-title">VeriLoad Dispatch Console</div>
+            <div class="top-subtitle">Structured verification logs, discrepancy detection, and operational reporting</div>
+          </div>
+          <div class="top-meta">
+            <div class="chip"><span>Site</span><strong id="site-chip">Chennai DC-02</strong></div>
+            <div class="chip"><span>Current Shift</span><strong id="shift-chip">Shift 2</strong></div>
+            <div class="chip"><span>Active Docks</span><strong id="dock-count-chip">4</strong></div>
+            <div class="chip"><span>Local Time</span><strong id="live-clock">--</strong></div>
+            <div class="chip"><span>Last Sync</span><strong id="last-sync">--</strong></div>
+            <div class="chip status-pill"><span class="chip-indicator"></span><span>System Status</span><strong>Online</strong></div>
+          </div>
+        </header>
+
+        <main class="content">
+          <section id="overview" class="hero">
+            <div class="section-title">Operations Overview</div>
+            <h1>Outbound Dispatch Validation Console</h1>
+            <p>
+              Validate outbound shipments using loading media, manifest data, and reconciliation rules. Convert
+              unstructured evidence into structured verification logs, discrepancy detection, manual review workflow,
+              and dispatch accuracy reporting.
+            </p>
+          </section>
+
+          <section class="metrics">
+              <div class="metric-card">
+              <div class="metric-label">Daily Verification Volume</div>
+              <div class="metric-value" id="metric-verifications">128</div>
+            </div>
+            <div class="metric-card good">
+              <div class="metric-label">Verified Shipments</div>
+              <div class="metric-value" id="metric-verified">109</div>
+            </div>
+            <div class="metric-card bad">
+              <div class="metric-label">Mismatch Alerts</div>
+              <div class="metric-value" id="metric-mismatches">11</div>
+            </div>
+            <div class="metric-card warn">
+              <div class="metric-label">Manual Reviews</div>
+              <div class="metric-value" id="metric-manual">8</div>
+            </div>
+            <div class="metric-card good">
+              <div class="metric-label">Dispatch Accuracy %</div>
+              <div class="metric-value" id="metric-accuracy">94.8%</div>
+            </div>
+            <div class="metric-card warn">
+              <div class="metric-label">Avg Discrepancy</div>
+              <div class="metric-value" id="metric-discrepancy">3.2</div>
+            </div>
+          </section>
+
+          <section class="layout" id="reconciliation">
+            <div class="stack">
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="section-title">Reconciliation Workspace</div>
+                    <div class="panel-title">Dispatch validation run</div>
+                  </div>
+                  <div class="chip"><span>Mode</span><strong>Operational validation</strong></div>
+                </div>
+                <p class="panel-copy">
+                  Upload shipment media and manifest data to run a structured dispatch reconciliation cycle for outbound release.
+                </p>
+
+                <div class="grid-3">
+                  <div class="info-box">
+                    <div class="label">Data Validation</div>
+                    <div class="value">Shipment media + manifest quantity reconciliation</div>
+                  </div>
+                  <div class="info-box">
+                    <div class="label">Reconciliation Rules</div>
+                    <div class="value">Count comparison, confidence thresholds, manual review triggers</div>
+                  </div>
+                  <div class="info-box">
+                    <div class="label">Operational Output</div>
+                    <div class="value">Release, hold, or manual validation recommendation</div>
+                  </div>
+                </div>
+
+                <div class="drop-card">
+                  <div class="section-title">Shipment Media</div>
+                  <p class="panel-copy">Loading image or short truck-loading video captured at the active dock lane.</p>
+                  <div class="dropzone">
+                    <label>
+                      <input id="shipment-input" type="file" accept="image/*,video/*" />
+                      <div id="shipment-slot">Attach loading media</div>
+                    </label>
+                  </div>
+                  <div class="meta-row">
+                    <span id="shipment-name">No shipment media selected</span>
+                    <span id="shipment-size">Awaiting upload</span>
+                  </div>
+                </div>
+
+                <div class="drop-card">
+                  <div class="section-title">Manifest / Invoice</div>
+                  <p class="panel-copy">Upload the invoice or dispatch manifest used for outbound release validation.</p>
+                  <div class="dropzone">
+                    <label>
+                      <input id="invoice-input" type="file" accept="image/*" />
+                      <div id="invoice-slot">Attach manifest image</div>
+                    </label>
+                  </div>
+                  <div class="meta-row">
+                    <span id="invoice-name">No manifest selected</span>
+                    <span id="invoice-size">Awaiting upload</span>
+                  </div>
+                </div>
+
+                <div class="actions">
+                  <button class="btn btn-primary" id="process-btn" disabled>Run Reconciliation</button>
+                  <button class="btn btn-secondary" id="reset-btn">Clear Inputs</button>
+                </div>
+
+                <div class="progress-shell" id="progress-shell">
+                  <div class="progress-meta">
+                    <span id="progress-label">Verification queue idle</span>
+                    <strong id="progress-percent">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-bar" id="progress-bar"></div>
+                  </div>
+                  <div class="progress-steps" id="progress-steps">
+                    <span class="progress-step">Media ingest</span>
+                    <span class="progress-step">Carton detection</span>
+                    <span class="progress-step">Manifest OCR</span>
+                    <span class="progress-step">Reconciliation rules</span>
+                    <span class="progress-step">Dispatch decision</span>
+                  </div>
+                </div>
+              </div>
+
+              <section class="result-panel" id="result-panel">
+                <div class="result-top">
+                  <div>
+                  <div class="section-title">Verification Result</div>
+                    <div class="result-title" id="result-title">Dispatch Reconciliation Completed</div>
+                    <div class="result-copy" id="result-copy">Awaiting verification run.</div>
+                  </div>
+                  <div class="status-badge" id="status-badge">Pending</div>
+                </div>
+
+                <div class="result-metrics">
+                  <div class="result-box">
+                    <div class="label">Detected Cartons</div>
+                    <div class="value" id="detected-count">0</div>
+                  </div>
+                  <div class="result-box">
+                    <div class="label">Manifest Quantity</div>
+                    <div class="value" id="manifest-count">0</div>
+                  </div>
+                  <div class="result-box">
+                    <div class="label">Difference</div>
+                    <div class="value" id="difference-count">0</div>
+                  </div>
+                  <div class="result-box">
+                    <div class="label">Detection Confidence</div>
+                    <div class="value" id="detection-confidence">0%</div>
+                  </div>
+                  <div class="result-box">
+                    <div class="label">OCR Confidence</div>
+                    <div class="value" id="ocr-confidence">0%</div>
+                  </div>
+                  <div class="result-box">
+                    <div class="label">Recommended Action</div>
+                    <div class="value" id="recommended-action">Hold</div>
+                  </div>
+                </div>
+
+                <div class="preview-grid">
+                  <div class="preview-card">
+                    <div class="section-title">Shipment Preview</div>
+                    <div id="shipment-result-preview" class="panel-copy">No shipment media uploaded</div>
+                  </div>
+                  <div class="preview-card">
+                    <div class="section-title">Manifest Preview</div>
+                    <div id="invoice-result-preview" class="panel-copy">No manifest uploaded</div>
+                  </div>
+                  <div class="preview-card">
+                    <div class="section-title">Structured Verification Log</div>
+                    <pre id="ocr-output">No verification log recorded for the current dispatch packet.</pre>
+                  </div>
+                </div>
+
+                <div class="notes-card">
+                  <div class="section-title">Operational Notes</div>
+                  <div class="notes" id="notes-list"></div>
+                </div>
+              </section>
+            </div>
+
+            <div class="stack">
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="section-title">Dispatch Metadata</div>
+                    <div class="panel-title">Current verification packet</div>
+                  </div>
+                </div>
+                <div class="meta-table" id="dispatch-metadata">
+                  <div class="meta-table-row"><span>Dispatch Ref</span><span>VL-DSP-20314</span></div>
+                  <div class="meta-table-row"><span>Dock Lane</span><span>B-12</span></div>
+                  <div class="meta-table-row"><span>Vehicle ID</span><span>TN09AX4432</span></div>
+                  <div class="meta-table-row"><span>Operator</span><span>Ravi K / OP-442</span></div>
+                  <div class="meta-table-row"><span>Shift</span><span>Shift 2</span></div>
+                  <div class="meta-table-row"><span>Site</span><span>Chennai DC-02</span></div>
+                  <div class="meta-table-row"><span>Verification Time</span><span id="verification-time">14:22 IST</span></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <div class="section-title">Event Log Feed</div>
+                    <div class="panel-title">Verification events</div>
+                  </div>
+                </div>
+                <div class="event-list" id="event-log">
+                  <div class="event-row"><span>14:22</span><strong>Loading media received</strong></div>
+                  <div class="event-row"><span>14:23</span><strong>Carton detection completed at Dock B-12</strong></div>
+                  <div class="event-row"><span>14:24</span><strong>Manifest parsed for VL-DSP-20314</strong></div>
+                  <div class="event-row"><span>14:25</span><strong>Reconciliation rules executed against outbound packet</strong></div>
+                  <div class="event-row"><span>14:26</span><strong>Awaiting dispatch validation run</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tables-grid" id="dispatches">
+            <div class="table-shell">
+              <div class="table-title">Recent Verification Table</div>
+              <div class="table-copy">Structured verification logs for recent outbound dispatches.</div>
+              <table id="recent-table">
+                <thead>
+                  <tr>
+                    <th>Dispatch ID</th>
+                    <th>Dock</th>
+                    <th>Vehicle</th>
+                    <th>Expected</th>
+                    <th>Detected</th>
+                    <th>Difference</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>VL-DSP-20314</td>
+                    <td>B-12</td>
+                    <td>TN09AX4432</td>
+                    <td>44</td>
+                    <td>52</td>
+                    <td>+8</td>
+                    <td><span class="small-badge" style="background:var(--bad-soft); color:var(--bad);">Mismatch</span></td>
+                    <td>14:26</td>
+                  </tr>
+                  <tr>
+                    <td>VL-DSP-20313</td>
+                    <td>A-09</td>
+                    <td>TN04DL1388</td>
+                    <td>28</td>
+                    <td>28</td>
+                    <td>0</td>
+                    <td><span class="small-badge" style="background:var(--good-soft); color:var(--good);">Verified</span></td>
+                    <td>13:58</td>
+                  </tr>
+                  <tr>
+                    <td>VL-DSP-20312</td>
+                    <td>C-04</td>
+                    <td>TN11GH7712</td>
+                    <td>31</td>
+                    <td>31</td>
+                    <td>0</td>
+                    <td><span class="small-badge" style="background:var(--good-soft); color:var(--good);">Verified</span></td>
+                    <td>13:31</td>
+                  </tr>
+                  <tr>
+                    <td>VL-DSP-20311</td>
+                    <td>B-07</td>
+                    <td>TN18PK6631</td>
+                    <td>22</td>
+                    <td>21</td>
+                    <td>-1</td>
+                    <td><span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Review</span></td>
+                    <td>12:54</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-shell" id="reviews">
+              <div class="table-title">Manual Review Queue</div>
+              <div class="table-copy">Dispatch packets requiring operational intervention or confidence review.</div>
+              <table id="review-table">
+                <thead>
+                  <tr>
+                    <th>Dispatch ID</th>
+                    <th>Issue Type</th>
+                    <th>Confidence</th>
+                    <th>Assigned Analyst</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>VL-DSP-20314</td>
+                    <td>Count mismatch</td>
+                    <td>79%</td>
+                    <td>R. Karthik</td>
+                    <td><span class="small-badge" style="background:var(--bad-soft); color:var(--bad);">High</span></td>
+                    <td>Open</td>
+                  </tr>
+                  <tr>
+                    <td>VL-DSP-20309</td>
+                    <td>OCR confidence low</td>
+                    <td>53%</td>
+                    <td>S. Arul</td>
+                    <td><span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Medium</span></td>
+                    <td>In Review</td>
+                  </tr>
+                  <tr>
+                    <td>VL-DSP-20305</td>
+                    <td>Camera obstructed</td>
+                    <td>41%</td>
+                    <td>P. Naveen</td>
+                    <td><span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Medium</span></td>
+                    <td>Pending</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="analytics-grid" id="analytics">
+            <div class="chart-card">
+              <div class="section-title">Mismatch Trend</div>
+              <div class="panel-title" style="margin-top:6px;">Daily discrepancy trend</div>
+              <div class="chart-placeholder">
+                <div class="bar"><div class="bar-fill" style="height:32%;"></div><div class="bar-label">Mon</div></div>
+                <div class="bar"><div class="bar-fill" style="height:46%;"></div><div class="bar-label">Tue</div></div>
+                <div class="bar"><div class="bar-fill" style="height:24%;"></div><div class="bar-label">Wed</div></div>
+                <div class="bar"><div class="bar-fill" style="height:58%;"></div><div class="bar-label">Thu</div></div>
+                <div class="bar"><div class="bar-fill" style="height:41%;"></div><div class="bar-label">Fri</div></div>
+                <div class="bar"><div class="bar-fill" style="height:28%;"></div><div class="bar-label">Sat</div></div>
+                <div class="bar"><div class="bar-fill" style="height:18%;"></div><div class="bar-label">Sun</div></div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="section-title">Operational Reporting</div>
+              <div class="panel-title" style="margin-top:6px;">Dispatch analytics snapshot</div>
+              <div class="analytics-list">
+                <div class="analytics-row"><span>Daily verification volume</span><strong>128 runs</strong></div>
+                <div class="analytics-row"><span>Manual review rate</span><strong>6.2%</strong></div>
+                <div class="analytics-row"><span>Dispatch accuracy %</span><strong>94.8%</strong></div>
+                <div class="analytics-row"><span>Average discrepancy</span><strong>3.2 cartons</strong></div>
+              </div>
+            </div>
+
+            <div class="table-shell">
+              <div class="table-title">Dock-wise discrepancy table</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dock</th>
+                    <th>Verifications</th>
+                    <th>Mismatches</th>
+                    <th>Accuracy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>B-12</td><td>19</td><td>3</td><td>84.2%</td></tr>
+                  <tr><td>A-09</td><td>22</td><td>1</td><td>95.5%</td></tr>
+                  <tr><td>C-04</td><td>17</td><td>0</td><td>100%</td></tr>
+                  <tr><td>B-07</td><td>21</td><td>2</td><td>90.4%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-shell" id="alerts">
+              <div class="table-title">Mismatch alert summary</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Alert Type</th>
+                    <th>Count</th>
+                    <th>Latest</th>
+                    <th>Owner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Count mismatch</td><td>5</td><td>VL-DSP-20314</td><td>R. Karthik</td></tr>
+                  <tr><td>OCR confidence low</td><td>3</td><td>VL-DSP-20309</td><td>S. Arul</td></tr>
+                  <tr><td>Camera obstructed</td><td>2</td><td>VL-DSP-20305</td><td>P. Naveen</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="footer-strip" id="export">
+            <div>
+              <div class="section-title">Export Logs</div>
+              <p>Generate structured reconciliation reports for audit and operations review.</p>
+            </div>
+            <button class="btn btn-export" id="export-btn">Export Verification Logs CSV</button>
+          </section>
+
+          <section class="panel" id="settings" style="margin-top:14px;">
+            <div class="panel-heading">
+              <div>
+                <div class="section-title">Settings</div>
+                <div class="panel-title">Console configuration</div>
+              </div>
+              <div class="chip"><span>Scope</span><strong>Local console state</strong></div>
+            </div>
+            <p class="panel-copy">
+              Configure validation thresholds, export scope, review workflow behavior, and site-level preferences.
+            </p>
+
+            <div class="settings-grid">
+              <div class="setting-card">
+                <div class="section-title">Validation Rules</div>
+                <div class="field">
+                  <label for="setting-detection-threshold">Detection confidence threshold</label>
+                  <input id="setting-detection-threshold" type="range" min="40" max="95" step="1" value="60" />
+                  <div class="settings-status">Current threshold: <strong id="detection-threshold-value">60%</strong></div>
+                </div>
+                <div class="field">
+                  <label for="setting-ocr-threshold">OCR confidence threshold</label>
+                  <input id="setting-ocr-threshold" type="range" min="40" max="95" step="1" value="58" />
+                  <div class="settings-status">Current threshold: <strong id="ocr-threshold-value">58%</strong></div>
+                </div>
+                <div class="field">
+                  <label class="inline-toggle">
+                    <span>Auto-hold mismatch dispatches</span>
+                    <input id="setting-auto-hold" type="checkbox" checked />
+                  </label>
+                </div>
+                <div class="field">
+                  <label class="inline-toggle">
+                    <span>Enable OCR fallback review path</span>
+                    <input id="setting-ocr-fallback" type="checkbox" checked />
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="section-title">Operational Preferences</div>
+                <div class="field">
+                  <label for="setting-site">Active site</label>
+                  <input id="setting-site" type="text" value="Chennai DC-02" />
+                </div>
+                <div class="field">
+                  <label for="setting-shift">Default shift</label>
+                  <select id="setting-shift">
+                    <option>Shift 1</option>
+                    <option selected>Shift 2</option>
+                    <option>Shift 3</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setting-export-scope">CSV export scope</label>
+                  <select id="setting-export-scope">
+                    <option value="recent-only">Recent tables only</option>
+                    <option value="current-only">Current verification only</option>
+                    <option value="all" selected>All logs + current verification</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="inline-toggle">
+                    <span>Include event log in CSV exports</span>
+                    <input id="setting-include-events" type="checkbox" checked />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+              <button class="btn btn-secondary" id="reset-settings-btn">Reset Defaults</button>
+            </div>
+            <div class="settings-status" id="settings-status">Settings loaded from local console defaults.</div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const shipmentInput = document.getElementById("shipment-input");
+      const invoiceInput = document.getElementById("invoice-input");
+      const processBtn = document.getElementById("process-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const exportBtn = document.getElementById("export-btn");
+      const navItems = Array.from(document.querySelectorAll(".nav-item"));
+      const SETTINGS_KEY = "veriload-preview-settings";
+
+      const state = {
+        shipment: null,
+        invoice: null,
+        shipmentUrl: null,
+        invoiceUrl: null,
+        lastRun: null,
+      };
+
+      const defaultSettings = {
+        detectionThreshold: 60,
+        ocrThreshold: 58,
+        autoHold: true,
+        ocrFallback: true,
+        site: "Chennai DC-02",
+        shift: "Shift 2",
+        exportScope: "all",
+        includeEvents: true,
+      };
+
+      const operators = [
+        { name: "Ravi K", id: "OP-442" },
+        { name: "Meena S", id: "OP-387" },
+        { name: "Arjun P", id: "OP-511" },
+        { name: "Karthik R", id: "OP-468" },
+      ];
+      const shifts = ["Shift 1", "Shift 2", "Shift 3"];
+      const docks = ["B-12", "A-09", "C-04", "B-07"];
+      const vehicles = ["TN09AX4432", "TN11GH7712", "TN18PK6631", "TN04DL1388"];
+      const reviewers = ["R. Karthik", "S. Arul", "P. Naveen", "L. Shruti"];
+
+      function formatTime(date) {
+        return date.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+      }
+
+      function formatSync(date) {
+        return date.toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }) + " IST";
+      }
+
+      function updateClock() {
+        document.getElementById("live-clock").textContent = `${formatTime(new Date())} IST`;
+      }
+
+      function updateSyncTime() {
+        document.getElementById("last-sync").textContent = formatSync(new Date());
+      }
+
+      function updateOperationalTimestamps() {
+        updateClock();
+        updateSyncTime();
+        const verificationTime = document.getElementById("verification-time");
+        if (verificationTime && !state.lastRun) {
+          verificationTime.textContent = `${formatTime(new Date())} IST`;
+        }
+      }
+
+      function siteChip() {
+        return document.getElementById("site-chip");
+      }
+
+      function shiftChip() {
+        return document.getElementById("shift-chip");
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => window.setTimeout(resolve, ms));
+      }
+
+      function setProgressState(visible, label = "Verification queue idle", percent = 0, stepIndex = -1) {
+        const shell = document.getElementById("progress-shell");
+        const bar = document.getElementById("progress-bar");
+        const percentText = document.getElementById("progress-percent");
+        const progressLabel = document.getElementById("progress-label");
+        const steps = Array.from(document.querySelectorAll("#progress-steps .progress-step"));
+
+        shell.classList.toggle("show", visible);
+        progressLabel.textContent = label;
+        percentText.textContent = `${percent}%`;
+        bar.style.width = `${Math.max(8, percent)}%`;
+
+        steps.forEach((step, index) => {
+          step.classList.toggle("done", index < stepIndex);
+          step.classList.toggle("active", index === stepIndex);
+        });
+      }
+
+      updateOperationalTimestamps();
+      window.setInterval(updateOperationalTimestamps, 1000);
+      document.getElementById("dock-count-chip").textContent = String(docks.length);
+
+      function seededIndex(seed, values) {
+        return values[seed % values.length];
+      }
+
+      function hashValue(text) {
+        return text.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      }
+
+      function getSettings() {
+        return {
+          detectionThreshold: Number(document.getElementById("setting-detection-threshold").value),
+          ocrThreshold: Number(document.getElementById("setting-ocr-threshold").value),
+          autoHold: document.getElementById("setting-auto-hold").checked,
+          ocrFallback: document.getElementById("setting-ocr-fallback").checked,
+          site: document.getElementById("setting-site").value.trim() || defaultSettings.site,
+          shift: document.getElementById("setting-shift").value,
+          exportScope: document.getElementById("setting-export-scope").value,
+          includeEvents: document.getElementById("setting-include-events").checked,
+        };
+      }
+
+      function applySettings(settings) {
+        document.getElementById("setting-detection-threshold").value = settings.detectionThreshold;
+        document.getElementById("setting-ocr-threshold").value = settings.ocrThreshold;
+        document.getElementById("setting-auto-hold").checked = settings.autoHold;
+        document.getElementById("setting-ocr-fallback").checked = settings.ocrFallback;
+        document.getElementById("setting-site").value = settings.site;
+        document.getElementById("setting-shift").value = settings.shift;
+        document.getElementById("setting-export-scope").value = settings.exportScope;
+        document.getElementById("setting-include-events").checked = settings.includeEvents;
+        document.getElementById("detection-threshold-value").textContent = `${settings.detectionThreshold}%`;
+        document.getElementById("ocr-threshold-value").textContent = `${settings.ocrThreshold}%`;
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : defaultSettings;
+          const resolved = { ...defaultSettings, ...parsed };
+          applySettings(resolved);
+          if (siteChip()) {
+            siteChip().textContent = resolved.site;
+          }
+          if (shiftChip()) {
+            shiftChip().textContent = resolved.shift;
+          }
+        } catch (error) {
+          applySettings(defaultSettings);
+          if (siteChip()) {
+            siteChip().textContent = defaultSettings.site;
+          }
+          if (shiftChip()) {
+            shiftChip().textContent = defaultSettings.shift;
+          }
+        }
+      }
+
+      function saveSettings() {
+        const settings = getSettings();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        document.getElementById("settings-status").textContent = `Settings saved at ${formatTime(new Date())} IST.`;
+        if (siteChip()) {
+          siteChip().textContent = settings.site;
+        }
+        if (shiftChip()) {
+          shiftChip().textContent = settings.shift;
+        }
+      }
+
+      function resetSettings() {
+        applySettings(defaultSettings);
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(defaultSettings));
+        document.getElementById("settings-status").textContent = "Settings reset to operational defaults.";
+        if (siteChip()) {
+          siteChip().textContent = defaultSettings.site;
+        }
+        if (shiftChip()) {
+          shiftChip().textContent = defaultSettings.shift;
+        }
+      }
+
+      function setActiveNav() {
+        const currentHash = window.location.hash || "#overview";
+        navItems.forEach((item) => {
+          const matches = item.getAttribute("href") === currentHash;
+          item.classList.toggle("active", matches);
+        });
+      }
+
+      function countFromFile(file, fallback) {
+        const matches = file.name.match(/\d{1,4}/g);
+        if (!matches || !matches.length) return fallback;
+        return Number(matches[matches.length - 1]) || fallback;
+      }
+
+      function updateButtons() {
+        processBtn.disabled = !(state.shipment && state.invoice);
+      }
+
+      function renderPreview(file, sourceId, resultId, placeholder) {
+        const source = document.getElementById(sourceId);
+        const result = document.getElementById(resultId);
+        source.innerHTML = "";
+        result.innerHTML = "";
+
+        if (!file) {
+          source.textContent = placeholder;
+          result.textContent = placeholder;
+          return null;
+        }
+
+        const url = URL.createObjectURL(file);
+        const node = document.createElement(file.type.startsWith("video/") ? "video" : "img");
+        node.src = url;
+        if (node.tagName === "VIDEO") node.controls = true;
+        source.appendChild(node.cloneNode(true));
+        result.appendChild(node);
+        return url;
+      }
+
+      function setFile(kind, file) {
+        if (kind === "shipment") {
+          if (state.shipmentUrl) URL.revokeObjectURL(state.shipmentUrl);
+          state.shipment = file;
+          state.shipmentUrl = renderPreview(
+            file,
+            "shipment-slot",
+            "shipment-result-preview",
+            "Attach loading media"
+          );
+          document.getElementById("shipment-name").textContent = file ? file.name : "No shipment media selected";
+          document.getElementById("shipment-size").textContent = file
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : "Awaiting upload";
+        } else {
+          if (state.invoiceUrl) URL.revokeObjectURL(state.invoiceUrl);
+          state.invoice = file;
+          state.invoiceUrl = renderPreview(
+            file,
+            "invoice-slot",
+            "invoice-result-preview",
+            "Attach manifest image"
+          );
+          document.getElementById("invoice-name").textContent = file ? file.name : "No manifest selected";
+          document.getElementById("invoice-size").textContent = file
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : "Awaiting upload";
+        }
+
+        updateButtons();
+      }
+
+      shipmentInput.addEventListener("change", (event) => {
+        setFile("shipment", event.target.files[0] || null);
+      });
+
+      invoiceInput.addEventListener("change", (event) => {
+        setFile("invoice", event.target.files[0] || null);
+      });
+
+      function renderMetadata(meta) {
+        document.getElementById("dispatch-metadata").innerHTML = [
+          ["Dispatch Ref", meta.dispatchRef],
+          ["Dock Lane", meta.dock],
+          ["Vehicle ID", meta.vehicle],
+          ["Operator", `${meta.operatorName} / ${meta.operatorId}`],
+          ["Shift", meta.shift],
+          ["Site", meta.site],
+          ["Verification Time", meta.time],
+        ]
+          .map(
+            ([label, value]) =>
+              `<div class="meta-table-row"><span>${label}</span><span${label === "Verification Time" ? ' id="verification-time"' : ""}>${value}</span></div>`
+          )
+          .join("");
+      }
+
+      function renderEvents(events) {
+        document.getElementById("event-log").innerHTML = events
+          .map(
+            (event) =>
+              `<div class="event-row ${event.tone}"><span>${event.time}</span><strong>${event.message}</strong></div>`
+          )
+          .join("");
+      }
+
+      function resultState(status) {
+        if (status === "VERIFIED") {
+          return {
+            cardClass: "result-panel show verified",
+            badgeClass: "status-badge",
+            badgeStyle: "background:var(--good-soft); color:var(--good); border-color:rgba(93,228,141,0.2);",
+            title: "Dispatch Reconciliation Completed",
+          };
+        }
+
+        if (status === "MISMATCH") {
+          return {
+            cardClass: "result-panel show mismatch",
+            badgeClass: "status-badge",
+            badgeStyle: "background:var(--bad-soft); color:var(--bad); border-color:rgba(255,111,130,0.22);",
+            title: "Dispatch Hold Recommended",
+          };
+        }
+
+        if (status === "CAMERA OBSTRUCTED") {
+          return {
+            cardClass: "result-panel show obstructed",
+            badgeClass: "status-badge",
+            badgeStyle: "background:var(--warn-soft); color:var(--warn); border-color:rgba(241,191,99,0.22);",
+            title: "Camera Obstructed",
+          };
+        }
+
+        if (status === "OCR CONFIDENCE LOW") {
+          return {
+            cardClass: "result-panel show ocrlow",
+            badgeClass: "status-badge",
+            badgeStyle: "background:var(--warn-soft); color:var(--warn); border-color:rgba(241,191,99,0.22);",
+            title: "OCR Confidence Low",
+          };
+        }
+
+        return {
+          cardClass: "result-panel show review",
+          badgeClass: "status-badge",
+          badgeStyle: "background:var(--warn-soft); color:var(--warn); border-color:rgba(241,191,99,0.22);",
+          title: "Manual Review Required",
+        };
+      }
+
+      function formatStructuredLog(details) {
+        return [
+          `[${details.time}] Verification Log`,
+          `Dispatch Ref      : ${details.dispatchRef}`,
+          `Site              : ${details.site}`,
+          `Dock Lane         : ${details.dock}`,
+          `Vehicle ID        : ${details.vehicle}`,
+          `Operator ID       : ${details.operatorId}`,
+          `Operator Name     : ${details.operatorName}`,
+          `Shift             : ${details.shift}`,
+          `Manifest Quantity : ${details.manifestQty}`,
+          `Detected Cartons  : ${details.detected}`,
+          `Difference        : ${details.difference}`,
+          `Detection Conf.   : ${details.detectionConfidence}%`,
+          `OCR Conf.         : ${details.ocrConfidence}%`,
+          `Status            : ${details.status}`,
+          `Recommended Action: ${details.action}`,
+          `Audit Note        : ${details.auditNote}`,
+        ].join("\n");
+      }
+
+      function renderNotes(notes) {
+        document.getElementById("notes-list").innerHTML = notes
+          .map((note) => `<div class="note">${note}</div>`)
+          .join("");
+      }
+
+      function prependRecentVerification(row) {
+        const tbody = document.querySelector("#recent-table tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.id}</td>
+          <td>${row.dock}</td>
+          <td>${row.vehicle}</td>
+          <td>${row.expected}</td>
+          <td>${row.detected}</td>
+          <td>${row.difference}</td>
+          <td>${row.status}</td>
+          <td>${row.time}</td>
+        `;
+        tbody.prepend(tr);
+        if (tbody.children.length > 5) {
+          tbody.removeChild(tbody.lastElementChild);
+        }
+      }
+
+      function prependManualReview(row) {
+        const tbody = document.querySelector("#review-table tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.id}</td>
+          <td>${row.issue}</td>
+          <td>${row.confidence}</td>
+          <td>${row.owner}</td>
+          <td>${row.priority}</td>
+          <td>${row.status}</td>
+        `;
+        tbody.prepend(tr);
+        if (tbody.children.length > 4) {
+          tbody.removeChild(tbody.lastElementChild);
+        }
+      }
+
+      function csvEscape(value) {
+        const text = String(value ?? "");
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+
+      function tableRowsToCsv(tableId) {
+        const table = document.getElementById(tableId);
+        const rows = Array.from(table.querySelectorAll("tr")).map((row) =>
+          Array.from(row.querySelectorAll("th, td")).map((cell) =>
+            csvEscape(cell.textContent.replace(/\s+/g, " ").trim())
+          )
+        );
+        return rows.map((columns) => columns.join(",")).join("\n");
+      }
+
+      function exportCsv() {
+        const settings = getSettings();
+        const sections = [];
+
+        if (settings.exportScope !== "recent-only") {
+          const metadataRows = Array.from(document.querySelectorAll("#dispatch-metadata .meta-table-row")).map((row) =>
+            Array.from(row.querySelectorAll("span")).map((cell) => csvEscape(cell.textContent.trim())).join(",")
+          );
+
+          sections.push("Current Verification Metadata");
+          sections.push(`${csvEscape("Field")},${csvEscape("Value")}`);
+          sections.push(...metadataRows);
+          sections.push("");
+
+          if (state.lastRun) {
+            sections.push("Current Verification Summary");
+            sections.push(
+              [
+                "Status",
+                "Detected Cartons",
+                "Manifest Quantity",
+                "Difference",
+                "Detection Confidence",
+                "OCR Confidence",
+                "Recommended Action",
+              ]
+                .map(csvEscape)
+                .join(",")
+            );
+            sections.push(
+              [
+                state.lastRun.status,
+                state.lastRun.detected,
+                state.lastRun.manifestQty,
+                state.lastRun.difference,
+                `${state.lastRun.detectionConfidence}%`,
+                `${state.lastRun.ocrConfidence}%`,
+                state.lastRun.action,
+              ]
+                .map(csvEscape)
+                .join(",")
+            );
+            sections.push("");
+          }
+        }
+
+        if (settings.includeEvents) {
+          sections.push("Event Log");
+          sections.push(`${csvEscape("Time")},${csvEscape("Event")}`);
+          sections.push(
+            ...Array.from(document.querySelectorAll("#event-log .event-row")).map((row) =>
+              Array.from(row.querySelectorAll("span, strong")).map((cell) => csvEscape(cell.textContent.trim())).join(",")
+            )
+          );
+          sections.push("");
+        }
+
+        if (settings.exportScope !== "current-only") {
+          sections.push("Recent Verification Table");
+          sections.push(tableRowsToCsv("recent-table"));
+          sections.push("");
+          sections.push("Manual Review Queue");
+          sections.push(tableRowsToCsv("review-table"));
+          sections.push("");
+        }
+
+        sections.push("Settings Snapshot");
+        sections.push(`${csvEscape("Setting")},${csvEscape("Value")}`);
+        Object.entries(settings).forEach(([key, value]) => {
+          sections.push(`${csvEscape(key)},${csvEscape(value)}`);
+        });
+
+        const csv = sections.join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+        link.href = url;
+        link.download = `veriload-verification-logs-${timestamp}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        exportBtn.textContent = "CSV Downloaded";
+        window.setTimeout(() => {
+          exportBtn.textContent = "Export Verification Logs CSV";
+        }, 1800);
+      }
+
+      exportBtn.addEventListener("click", exportCsv);
+
+      document.getElementById("save-settings-btn").addEventListener("click", saveSettings);
+      document.getElementById("reset-settings-btn").addEventListener("click", resetSettings);
+      document.getElementById("setting-detection-threshold").addEventListener("input", (event) => {
+        document.getElementById("detection-threshold-value").textContent = `${event.target.value}%`;
+      });
+      document.getElementById("setting-ocr-threshold").addEventListener("input", (event) => {
+        document.getElementById("ocr-threshold-value").textContent = `${event.target.value}%`;
+      });
+
+      window.addEventListener("hashchange", setActiveNav);
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          window.setTimeout(setActiveNav, 0);
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        shipmentInput.value = "";
+        invoiceInput.value = "";
+        setFile("shipment", null);
+        setFile("invoice", null);
+        setProgressState(false, "Verification queue idle", 0, -1);
+        processBtn.textContent = "Run Reconciliation";
+        processBtn.disabled = !(state.shipment && state.invoice);
+        document.getElementById("result-panel").className = "result-panel";
+        document.getElementById("ocr-output").textContent = "No verification log recorded for the current dispatch packet.";
+        state.lastRun = null;
+        renderEvents([
+          { time: "14:22", message: "VL-DSP-20314 loading media received at B-12", tone: "" },
+          { time: "14:23", message: "Carton detection completed for TN09AX4432", tone: "" },
+          { time: "14:24", message: "Manifest parsed for VL-DSP-20314", tone: "" },
+          { time: "14:25", message: "Reconciliation rules executed against outbound packet", tone: "" },
+          { time: "14:26", message: "Awaiting dispatch validation run", tone: "" },
+        ]);
+      });
+
+      processBtn.addEventListener("click", async () => {
+        if (!(state.shipment && state.invoice)) return;
+        processBtn.disabled = true;
+        processBtn.textContent = "Verification In Progress";
+        setProgressState(true, "Loading media packet received", 12, 0);
+        await sleep(240);
+        setProgressState(true, "Carton detection underway", 36, 1);
+        await sleep(260);
+        setProgressState(true, "Manifest OCR underway", 58, 2);
+        await sleep(220);
+        setProgressState(true, "Reconciliation rules executing", 82, 3);
+        await sleep(220);
+        setProgressState(true, "Dispatch decision being recorded", 96, 4);
+        await sleep(180);
+
+        const shipmentName = state.shipment.name.toLowerCase();
+        const invoiceName = state.invoice.name.toLowerCase();
+        const settings = getSettings();
+        const seed = hashValue(`${state.shipment.name}:${state.invoice.name}`);
+        const baseManifestQty = countFromFile(state.invoice, 44);
+        let detected = countFromFile(state.shipment, baseManifestQty);
+        let manifestQty = baseManifestQty;
+        let status = "VERIFIED";
+        let detectionConfidence = 0.91;
+        let ocrConfidence = 0.89;
+
+        if (shipmentName.includes("mismatch") || shipmentName.includes("extra") || shipmentName.includes("over")) {
+          detected = manifestQty + 8;
+          status = "MISMATCH";
+          detectionConfidence = 0.82;
+          ocrConfidence = 0.86;
+        } else if (shipmentName.includes("short") || shipmentName.includes("under")) {
+          detected = Math.max(manifestQty - 3, 0);
+          status = "MISMATCH";
+          detectionConfidence = 0.8;
+          ocrConfidence = 0.84;
+        }
+
+        if (shipmentName.includes("blocked") || shipmentName.includes("obstructed")) {
+          status = "CAMERA OBSTRUCTED";
+          detectionConfidence = 0.41;
+          detected = manifestQty;
+        } else if (shipmentName.includes("review") || shipmentName.includes("blur") || shipmentName.includes("dark")) {
+          status = "MANUAL REVIEW REQUIRED";
+          detectionConfidence = 0.53;
+          ocrConfidence = 0.57;
+        } else if (invoiceName.includes("ocr-low")) {
+          status = "OCR CONFIDENCE LOW";
+          ocrConfidence = 0.49;
+        }
+
+        if (detectionConfidence * 100 < settings.detectionThreshold && status === "VERIFIED") {
+          status = "MANUAL REVIEW REQUIRED";
+        }
+
+        if (ocrConfidence * 100 < settings.ocrThreshold && status === "VERIFIED") {
+          status = settings.ocrFallback ? "OCR CONFIDENCE LOW" : "MANUAL REVIEW REQUIRED";
+        }
+
+        const difference = detected - manifestQty;
+        if (difference !== 0) {
+          status = "MISMATCH";
+        }
+
+        const now = new Date();
+        const dispatchRef = `VL-DSP-${String(20314 + (seed % 50)).padStart(5, "0")}`;
+        const dock = seededIndex(seed, docks);
+        const vehicle = seededIndex(seed + 1, vehicles);
+        const operator = seededIndex(seed + 2, operators);
+        const shift = settings.shift || seededIndex(seed + 3, shifts);
+        const verificationTime = `${formatTime(now)} IST`;
+
+        renderMetadata({
+          dispatchRef,
+          dock,
+          vehicle,
+          operatorName: operator.name,
+          operatorId: operator.id,
+          shift,
+          site: settings.site,
+          time: verificationTime,
+        });
+
+        const finalEventMessage =
+          status === "VERIFIED"
+            ? "Dispatch released after reconciliation check"
+            : status === "MISMATCH"
+              ? "Discrepancy flagged and dispatch hold recommended"
+              : status === "CAMERA OBSTRUCTED"
+                ? "Camera obstruction flagged for recapture workflow"
+                : status === "OCR CONFIDENCE LOW"
+                  ? "Partial manifest extraction flagged for analyst review"
+                  : "Manual review assigned before outbound release";
+
+        const events = [
+          {
+            time: formatTime(new Date(now.getTime() - 4 * 60000)),
+            message: `${dispatchRef} loading media received at ${dock}`,
+            tone: "",
+          },
+          {
+            time: formatTime(new Date(now.getTime() - 3 * 60000)),
+            message: `Carton detection completed for ${vehicle}`,
+            tone: "",
+          },
+          {
+            time: formatTime(new Date(now.getTime() - 2 * 60000)),
+            message: invoiceName.includes("ocr-low")
+              ? `Manifest OCR completed with extraction warnings for ${dispatchRef}`
+              : `Manifest parsed for ${dispatchRef}`,
+            tone: invoiceName.includes("ocr-low") ? "warn" : "",
+          },
+          {
+            time: formatTime(new Date(now.getTime() - 1 * 60000)),
+            message: `Reconciliation rules executed by ${operator.id}`,
+            tone: "",
+          },
+          {
+            time: formatTime(now),
+            message: finalEventMessage,
+            tone: status === "VERIFIED" ? "good" : status === "MISMATCH" ? "bad" : "warn",
+          },
+        ];
+
+        renderEvents(events);
+
+        const view = resultState(status);
+        const panel = document.getElementById("result-panel");
+        panel.className = view.cardClass;
+        document.getElementById("status-badge").className = `${view.badgeClass} live`;
+        document.getElementById("status-badge").setAttribute("style", view.badgeStyle);
+        document.getElementById("status-badge").textContent = status;
+        document.getElementById("result-title").textContent = view.title;
+        document.getElementById("detected-count").textContent = String(detected);
+        document.getElementById("manifest-count").textContent = String(manifestQty);
+        document.getElementById("difference-count").textContent = difference > 0 ? `+${difference}` : String(difference);
+        document.getElementById("detection-confidence").textContent = `${Math.round(detectionConfidence * 100)}%`;
+        document.getElementById("ocr-confidence").textContent = `${Math.round(ocrConfidence * 100)}%`;
+
+        let resultCopy = "Outbound shipment validated against manifest quantity.";
+        let action = "Release Dispatch";
+        let auditNote = "Structured verification log cleared for outbound release.";
+        const notes = [];
+
+        if (status === "MISMATCH") {
+          resultCopy = `${Math.abs(difference)}-carton discrepancy detected before vehicle release.`;
+          action = "HOLD DISPATCH";
+          auditNote = "Detected carton count differs from manifest quantity.";
+          notes.push("Dispatch Hold Recommended");
+          notes.push(`${Math.abs(difference)}-carton discrepancy detected before vehicle release.`);
+          notes.push("Reconciliation rules blocked outbound release pending count verification.");
+        } else if (status === "MANUAL REVIEW REQUIRED") {
+          resultCopy = "Confidence threshold not met. Manual validation required before outbound release.";
+          action = "ASSIGN MANUAL REVIEW";
+          auditNote = "Detection confidence remained below validation threshold.";
+          notes.push("Confidence threshold not met.");
+          notes.push("Manual validation required before outbound release.");
+          notes.push("Analyst review should confirm carton stack visibility and count integrity.");
+        } else if (status === "CAMERA OBSTRUCTED") {
+          resultCopy = "Camera obstruction detected. Operational validation could not be completed from the submitted media.";
+          action = "RECAPTURE LOADING MEDIA";
+          auditNote = "Camera obstruction prevented reliable carton verification.";
+          notes.push("Camera obstructed.");
+          notes.push(`Retake loading media from Dock ${dock} or nearest approved angle.`);
+          notes.push("Current frame set is insufficient for outbound release authorization.");
+        } else if (status === "OCR CONFIDENCE LOW") {
+          resultCopy = "Manifest extraction confidence is below threshold. Manual validation required before release.";
+          action = "VALIDATE MANIFEST";
+          auditNote = "Partial manifest extraction detected with low OCR confidence.";
+          notes.push("OCR confidence low.");
+          notes.push("Partial extraction warning detected on manifest quantity fields.");
+          notes.push("Manual document validation required before outbound release.");
+        } else {
+          notes.push("Outbound shipment validated.");
+          notes.push("No discrepancy detected between manifest quantity and carton count.");
+          notes.push("Structured verification log archived for audit and operations reporting.");
+        }
+
+        notes.push(`Verification packet recorded at ${verificationTime} for ${settings.site}.`);
+
+        document.getElementById("result-copy").textContent = resultCopy;
+        document.getElementById("recommended-action").textContent = action;
+        document.getElementById("ocr-output").textContent = formatStructuredLog({
+          time: verificationTime,
+          dispatchRef,
+          site: settings.site,
+          dock,
+          vehicle,
+          operatorId: operator.id,
+          operatorName: operator.name,
+          shift,
+          manifestQty,
+          detected,
+          difference: difference > 0 ? `+${difference}` : String(difference),
+          detectionConfidence: Math.round(detectionConfidence * 100),
+          ocrConfidence: Math.round(ocrConfidence * 100),
+          status,
+          action,
+          auditNote,
+        });
+
+        state.lastRun = {
+          dispatchRef,
+          status,
+          detected,
+          manifestQty,
+          difference: difference > 0 ? `+${difference}` : String(difference),
+          detectionConfidence: Math.round(detectionConfidence * 100),
+          ocrConfidence: Math.round(ocrConfidence * 100),
+          action,
+          time: verificationTime,
+        };
+
+        renderNotes(notes);
+
+        prependRecentVerification({
+          id: dispatchRef,
+          dock,
+          vehicle,
+          expected: manifestQty,
+          detected,
+          difference: difference > 0 ? `+${difference}` : difference,
+          status:
+            status === "VERIFIED"
+              ? '<span class="small-badge" style="background:var(--good-soft); color:var(--good);">Verified</span>'
+              : status === "MISMATCH"
+                ? '<span class="small-badge" style="background:var(--bad-soft); color:var(--bad);">Mismatch</span>'
+                : status === "OCR CONFIDENCE LOW"
+                  ? '<span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">OCR Low</span>'
+                  : status === "CAMERA OBSTRUCTED"
+                    ? '<span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Obstructed</span>'
+                    : '<span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Review</span>',
+          time: formatTime(now),
+        });
+
+        if (status !== "VERIFIED") {
+          prependManualReview({
+            id: dispatchRef,
+            issue:
+              status === "MISMATCH"
+                ? "Count mismatch"
+                : status === "CAMERA OBSTRUCTED"
+                  ? "Camera obstructed"
+                  : status === "OCR CONFIDENCE LOW"
+                    ? "OCR confidence low"
+                    : "Manual review threshold",
+            confidence: `${Math.round(Math.min(detectionConfidence, ocrConfidence) * 100)}%`,
+            owner: seededIndex(seed + 4, reviewers),
+            priority:
+              status === "MISMATCH"
+                ? '<span class="small-badge" style="background:var(--bad-soft); color:var(--bad);">High</span>'
+                : '<span class="small-badge" style="background:var(--warn-soft); color:var(--warn);">Medium</span>',
+            status: "Open",
+          });
+        }
+
+        const totalVerifications = Number(document.getElementById("metric-verifications").textContent) + 1;
+        document.getElementById("metric-verifications").textContent = String(totalVerifications);
+        if (status === "VERIFIED") {
+          document.getElementById("metric-verified").textContent =
+            String(Number(document.getElementById("metric-verified").textContent) + 1);
+        } else if (status === "MISMATCH") {
+          document.getElementById("metric-mismatches").textContent =
+            String(Number(document.getElementById("metric-mismatches").textContent) + 1);
+        } else {
+          document.getElementById("metric-manual").textContent =
+            String(Number(document.getElementById("metric-manual").textContent) + 1);
+        }
+
+        setProgressState(true, "Verification record committed to console", 100, 4);
+        window.setTimeout(() => {
+          setProgressState(false, "Verification queue idle", 0, -1);
+        }, 1200);
+        processBtn.textContent = "Run Reconciliation";
+        updateButtons();
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      loadSettings();
+      setActiveNav();
+    </script>
+  </body>
+</html>

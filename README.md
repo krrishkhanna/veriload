@@ -1,5 +1,8 @@
 # VeriLoad
 
+**Live Demo:** https://krrishkhanna.github.io/veriload/
+**Repository:** https://github.com/krrishkhanna/veriload
+
 **Prevent dispatch errors before trucks leave.**
 
 VeriLoad is a production-style AI shipment verification MVP for warehouses and dispatch centers in India. It compares what is physically loaded into a truck against what the invoice says should be loaded, helping operators catch mismatches before a vehicle leaves the gate.
