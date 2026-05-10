@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #f5f8ff;
+  background:
+    radial-gradient(circle at top left, rgba(215, 163, 83, 0.11), transparent 28%),
+    radial-gradient(circle at 82% 10%, rgba(39, 93, 71, 0.18), transparent 16%),
+    linear-gradient(180deg, #080a0d 0%, #0d1116 46%, #0a0d11 100%);
+  font-family: Inter, "Segoe UI", "Helvetica Neue", sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(215, 163, 83, 0.28);
+}
+
+.glass-panel {
+  background:
+    linear-gradient(180deg, rgba(18, 22, 28, 0.94), rgba(14, 17, 22, 0.92)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.section-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.text-gradient {
+  background: linear-gradient(110deg, #ffffff 0%, #f3d9ae 52%, #9ecab8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ops-label {
+  color: #f5d9a6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ops-title {
+  color: #f7f5ef;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.ops-copy {
+  color: #9aa5b6;
+  line-height: 1.7;
+}
+
+.ops-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ops-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.ops-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.5rem 0.9rem;
+  color: #d7deea;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.signal-good {
+  background: rgba(94, 243, 140, 0.13);
+  color: #6ef59c;
+}
+
+.signal-bad {
+  background: rgba(255, 95, 115, 0.14);
+  color: #ff7b8d;
+}
+
+.status-ring {
+  position: relative;
+  overflow: hidden;
+}
+
+.status-ring::after {
+  content: "";
+  position: absolute;
+  inset: -120%;
+  transform: rotate(20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  animation: shimmer 3s linear infinite;
+}
